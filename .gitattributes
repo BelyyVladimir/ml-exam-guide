@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+offline.html linguist-generated=true
+*.ipynb linguist-generated=true

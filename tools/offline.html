@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Профиль активности · Практикум по программированию</title>
+<style>
+:root {
+  --paper: #f9f9f6; --ink: #1a2c2d; --sub: #546465; --line: #dce2df;
+  --accent: #006e60; --mint: #e2f4ee; --side: clamp(285px,24vw,335px);
+  font: 16px/1.58 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink); background: var(--paper);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, p, pre, blockquote, h1, h2, h3 { margin: 0 }
+h1, h2, h3 { line-height: 1.18; text-wrap: balance }
+button, input { font: inherit; color: inherit; background: none; border: 0 }
+button, a { cursor: pointer; -webkit-tap-highlight-color: transparent; text-underline-offset: .2em }
+a { color: var(--accent) }
+button, .brand, .bar span, .action, .group h2, .eyebrow, .subheading, .routes a {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+button, .action { justify-content: center; padding: 6px 9px; border-radius: 7px; font-size: 14px; font-weight: 600 }
+button:hover { background: #849e9d20 }
+button:focus-visible, a:focus-visible, pre:focus-visible { outline: 3px solid #399cbb; outline-offset: 3px }
+svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+code, pre, kbd { font-family: Consolas, "Liberation Mono", monospace }
+kbd, :not(pre) > code { font-size: .92em; border-radius: 4px; background: #eaf0ed; color: #194841; padding: .08em .3em }
+kbd { border: 1px solid var(--line); background: white; box-shadow: 0 1px 0 var(--line) }
+#sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--side); z-index: 4;
+  display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line);
+}
+.brand { padding: 23px 20px; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.5px; gap: 10px }
+.brand a { text-decoration: none; color: inherit }
+.brand small { display: block; font-size: 12px; font-weight: 500; color: var(--sub); margin-top: 5px; letter-spacing: 0 }
+.brand > svg { width: 38px; height: 38px; padding: 6px; color: white; background: var(--accent); border-radius: 11px }
+.mobile, #overlay { display: none }
+.search { display: flex; gap: 7px; align-items: center; margin: 0 19px 12px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--sub); font-size: 14px; background: var(--paper) }
+.search:focus-within { outline: 2px solid var(--accent) }
+.search input { width: 100%; min-width: 0; padding: 0; outline: none }
+.search kbd { font-size: 12px }
+nav { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 3px 12px 20px }
+nav a { display: flex; gap: 7px; padding: 8px; font-size: 14px; color: #374e4d; line-height: 1.35; border-radius: 7px; text-decoration: none; margin: 2px 0; overflow-wrap: anywhere }
+nav a:hover { background: #f1f5f2 }
+nav a[aria-current] { color: #005646; background: var(--mint); font-weight: 600 }
+nav a > span { min-width: 26px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--sub); text-align: center }
+nav a > svg { margin-left: auto; color: var(--accent); stroke-width: 2.4 }
+nav a:not(.done) > svg { visibility: hidden }
+nav small { display: block; font-size: 12px; color: var(--sub); font-weight: 400 }
+nav small:not(:empty) { margin-top: 4px }
+.group h2 { margin: 16px 8px 6px; font-size: 15px; font-weight: 650 }
+.group b, .routes b { background: #e9f0ee; color: #30544c; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; flex: none; font-size: 14px }
+#empty { padding: 12px; color: var(--sub); font-size: 14px }
+.status { padding: 14px 21px 20px; border-top: 1px solid var(--line); color: var(--sub); font-size: 13px }
+.status div, .pager, .bar, .routes > div, .top { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.status button { padding: 4px }
+progress { display: block; background: #e8efeb; appearance: none; height: 6px; width: 100%; border: 0; margin: 7px 0 2px; border-radius: 10px; overflow: hidden; accent-color: var(--accent) }
+progress::-webkit-progress-bar { background: #e8efeb }
+progress::-webkit-progress-value { background: var(--accent) }
+progress::-moz-progress-bar { background: var(--accent) }
+main { margin-left: var(--side) }
+.frame { width: min(91%, 850px); margin: auto }
+.top { position: sticky; top: 0; z-index: 2; background: var(--paper); min-height: 60px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--sub) }
+.top > span { margin-right: auto }
+.top a { display: inline-flex; align-items: center; gap: 5px; padding: 6px 0; text-decoration: none }
+.top a:hover { text-decoration: underline }
+section { padding-top: 36px; overflow-wrap: anywhere; scroll-margin-top: 70px }
+.eyebrow { color: var(--accent); margin-bottom: 11px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .095em }
+.eyebrow button, .subheading button { color: var(--sub); padding: 5px }
+h1 { font-size: clamp(28px,3.3vw,42px); letter-spacing: -.035em; margin-bottom: 24px; font-weight: 700 }
+h2 { font-size: 22px; letter-spacing: -.02em }
+h3 { font-size: 19px; letter-spacing: -.015em }
+.subheading { display: flex; margin-top: 32px }
+#welcome p { color: #3e5350; max-width: 76ch }
+#welcome h2 { margin: 30px 0 12px }
+.routes { border-block: 1px solid var(--line); margin: 18px 0 22px }
+.routes > div + div { border-top: 1px solid var(--line) }
+.routes a { padding-block: 13px; text-decoration: none; font-weight: 600; gap: 11px }
+.routes a:hover { text-decoration: underline }
+.routes a + a { font: 14px Consolas, monospace; color: var(--sub); gap: 6px }
+.routes b { background: var(--mint); color: var(--accent); width: 32px; height: 32px }
+#welcome ol { padding-left: 22px; margin-block: 10px }
+li + li { margin-top: 7px }
+#welcome li::marker { color: var(--accent); font-weight: bold }
+aside { display: flex; gap: 10px; background: #eef2f1; font-size: 15px; color: #364d4d; padding: 14px 17px; border-radius: 9px; margin-top: 16px }
+aside > svg { margin-top: 3px; color: var(--accent) }
+aside > div { min-width: 0; overflow-x: auto }
+aside strong { color: #214841 }
+aside code { background: #dfe9e6 }
+.cell { border-radius: 12px; margin-top: 18px; overflow: hidden }
+.prose { background: #fff; border: 1px solid var(--line) }
+.bar { padding: 6px 10px 6px 18px; border-bottom: 1px solid var(--line); color: var(--sub); font-size: 13px; font-weight: 600 }
+.bar span { margin-right: auto }
+.bar button { padding: 5px 8px; font-size: 13px }
+.prose .bar button { color: var(--accent) }
+.body { overflow-x: auto; padding: 18px 21px }
+.body > * + *, blockquote > * + * { margin-top: 1em }
+.body > :last-child, blockquote > :last-child { margin-bottom: 0 }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; overflow-wrap: normal }
+td, th { padding: 8px 11px; border: 1px solid var(--line); vertical-align: top }
+th { background: #eef5f2 }
+.code { background: #132d31; color: #e4f0ef }
+.code .bar { color: #cfdfdf; border-color: #315055; background: #1b383b }
+.code button[aria-pressed=true] { color: #a7f4df; background: #32605b }
+pre { padding: 18px 21px; overflow: auto; font-size: 14px; tab-size: 4; line-height: 1.62; scrollbar-width: thin; scrollbar-color: #597979 transparent }
+.code pre { max-height: 72vh }
+.wrapped pre { white-space: pre-wrap; overflow-wrap: anywhere }
+pre .k, pre .kn, pre .kd, pre .kc, pre .ow { color: #c7b5fb }
+pre .s, pre .s1, pre .s2, pre .si, pre .sf, pre .sa, pre .se, pre .sd { color: #b6e698 }
+pre .mf, pre .mi, pre .m { color: #ffc696 }
+pre .nb, pre .nc, pre .nf, pre .nn { color: #76dddf }
+pre .o, pre .p { color: #bed4d3 }
+.hit { outline: 2px solid #ba782d; outline-offset: 4px; scroll-margin: 80px }
+.pager { flex-wrap: wrap; margin-top: 30px; border-top: 1px solid var(--line); padding: 24px 0 45px }
+.action { text-decoration: none; color: white; background: var(--accent); padding: 11px 17px; margin-left: auto }
+.action:hover { background: #00584b }
+#previous { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); font-size: 14px; text-decoration: none }
+#previous:hover { text-decoration: underline }
+#done { border: 1px solid #b8c8c5; padding: 9px 13px; margin-left: auto }
+#done[aria-pressed=true] { color: #035e50; background: var(--mint); border-color: var(--mint) }
+#done[aria-pressed=false] svg { visibility: hidden; width: 0 }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #162e2e; color: white; font-size: 14px; padding: 9px 17px; border-radius: 12px; box-shadow: 0 8px 24px #15262626; z-index: 6; width: max-content; max-width: 90vw }
+#toast:empty { display: none }
+dialog { padding: 21px; width: min(94vw,610px); color: var(--ink); border: 1px solid var(--line); border-radius: 12px }
+dialog::backdrop { background: #162b2e68 }
+dialog textarea { width: 100%; height: 35vh; padding: 10px; margin: 15px 0; resize: vertical }
+dialog button { float: right }
+@media (max-width: 900px) {
+  .mobile { display: inline-flex; margin-left: auto }
+  #sidebar { width: min(90vw,340px); visibility: hidden }
+  body.open { overflow: hidden }
+  .open #sidebar { visibility: visible }
+  .open #overlay { display: block; position: fixed; inset: 0; background: #162b2e68; z-index: 3 }
+  main { margin: 0 }
+  .top .mobile { margin: 0 }
+  .top #topic { display: none }
+  .search input { font-size: 16px }
+}
+@media (max-width: 560px) {
+  .frame { width: calc(100% - 30px) }
+  .top { gap: 4px; font-size: 13px; min-height: 52px }
+  .top button { padding: 6px }
+  .top a { margin-inline: 5px }
+  .routes > div { flex-direction: column; align-items: start; gap: 0; padding: 10px 0 }
+  .routes a { padding-block: 6px }
+  .routes a + a { padding-left: 43px }
+  section { padding-top: 24px }
+  .bar, .bar span { gap: 5px; font-size: 12px }
+  .bar { padding: 6px 8px 6px 11px }
+  .bar button { font-size: 12px; padding: 6px 4px }
+  aside { padding: 13px; gap: 8px }
+  .body, pre { padding: 14px }
+  #previous { width: 100% }
+  #done { margin-left: 0 }
+}
+@media print {
+  :root { background: white; font-size: 11pt }
+  #sidebar, .top, .pager, button, #toast, #overlay { display: none !important }
+  main { margin: 0 }
+  .frame { width: 100% }
+  section[hidden], section { display: block !important; break-before: page; padding-top: 0 }
+  .eyebrow, .subheading, h1, h2, h3, .bar { break-after: avoid }
+  .code, .code .bar, pre span { background: white !important; color: black !important }
+  .code { border: 1px solid var(--line) }
+  .body, .cell, .code pre, aside > div { overflow: visible; max-height: none }
+  pre { font-size: 9pt; white-space: pre-wrap; overflow-wrap: anywhere }
+  table { table-layout: fixed; overflow-wrap: anywhere }
+  .hit { outline: none }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3ZM12 6v15"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+  <symbol id="print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Z"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="text" viewBox="0 0 24 24"><path d="M4 5h16M4 10h10M4 15h16M4 20h8"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></symbol>
+  <symbol id="wrap" viewBox="0 0 24 24"><path d="M3 5h18M3 11h14a4 4 0 0 1 0 8h-6m3-3-3 3 3 3M3 18h3"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<div id="overlay"></div>
+<div id="sidebar">
+  <div class="brand">
+    <svg aria-hidden="true"><use href="#pulse"/></svg>
+    <a href="#welcome">Профиль активности<small>Практикум по программированию</small></a>
+    <button id="closeMenu" class="mobile" aria-label="Закрыть меню"><svg><use href="#close"/></svg></button>
+  </div>
+  <label class="search">
+    <svg aria-hidden="true"><use href="#search"/></svg>
+    <input id="query" type="search" placeholder="Поиск по тексту и коду" aria-label="Поиск по тексту и коду">
+    <kbd>/</kbd>
+  </label>
+  <nav aria-label="Разделы памятки">
+    <a href="#welcome"><span><svg aria-hidden="true"><use href="#start"/></svg></span><div>С чего начать<small></small></div></a>
+    {{MENU}}
+    <p id="empty" hidden>Совпадений нет. Попробуй часть слова или имя функции.</p>
+  </nav>
+  <div class="status">
+    <div><strong id="counter"></strong><button id="resetProgress" title="Сбросить отметки" aria-label="Сбросить отметки"><svg><use href="#reset"/></svg></button></div>
+    <progress id="progressBar" aria-label="Выполнено пунктов"></progress>
+    <span id="storageWarning" hidden>Отметки сохраняются до закрытия страницы.</span>
+  </div>
+</div>
+<main>
+  <div class="frame">
+    <div class="top">
+      <button id="openMenu" class="mobile" aria-label="Оглавление и поиск" aria-expanded="false" aria-controls="sidebar"><svg><use href="#menu"/></svg></button>
+      <span><strong id="crumb">Памятка</strong><span id="topic"></span></span>
+      <a href="#errors">Ошибки</a>
+      <a href="#defense">Защита</a>
+      <button id="printAll" aria-label="Печать всей памятки" title="Печать всей памятки"><svg><use href="#print"/></svg></button>
+    </div>
+    <section id="welcome" data-module="Памятка" data-topic="Демонстрационный экзамен">
+      <div class="eyebrow">Практикум по машинному обучению</div>
+      <h1>От показаний датчиков до прогноза активности</h1>
+      <p>Открой памятку рядом с Jupyter. Слева выбирай пункт задания, справа копируй ячейки по порядку. В узком окне оглавление открывается кнопкой меню.</p>
+      <div class="routes">{{ROUTES}}</div>
+      <h2>Как собрать отчёт</h2>
+      <ol>
+        <li>Положи выданные CSV в <code>input</code>. Если окружение уже готово, запусти <code>start.cmd</code> из папки проекта. Для первой установки открой <a href="README.md" target="_blank" rel="noopener">README.md</a>. В Jupyter открой тетрадку в папке модуля и сохрани рядом копию <code>Report_12.ipynb</code>. Вместо 12 подставь номер своего рабочего места.</li>
+        <li>В готовой тетрадке меняй параметры прямо в ячейках. Если начинаешь с пустой, копируй <strong>Python</strong> в ячейку <strong>Code</strong>, а текст и таблицы в <strong>Markdown</strong>. Запускай каждую ячейку через <kbd>Shift</kbd> + <kbd>Enter</kbd>.</li>
+        <li>Читай серые подсказки, сверяй вывод и вписывай в отчёт свои результаты. Перед сдачей убери учебные подсказки. В конце каждого пункта отметь его выполнение.</li>
+      </ol>
+      <h2>Черновики без подсказок</h2>
+      <p>Если удобнее видеть подсказки только здесь, создай все три черновика одной командой в PowerShell из папки проекта. Замени 12 своим номером. Существующие отчёты сохранятся.</p>
+      <div class="cell code"><div class="bar"><span><svg aria-hidden="true"><use href="#code"/></svg>PowerShell</span>
+        <button data-copy><svg aria-hidden="true"><use href="#copy"/></svg>Копировать код</button>
+      </div><pre><code>.\.venv\Scripts\python.exe tools\reports.py 12</code></pre></div>
+      <h2>Если нет исходных CSV</h2>
+      <p>В чистой копии проекта с пустой папкой <code>input</code> запусти эту команду в терминале из корня проекта в подготовленном окружении. На синтетических данных размеры таблиц, распределения и метрики будут другими.</p>
+      <div class="cell code"><div class="bar"><span><svg aria-hidden="true"><use href="#code"/></svg>Терминал</span>
+        <button data-copy><svg aria-hidden="true"><use href="#copy"/></svg>Копировать код</button>
+      </div><pre><code>.\.venv\Scripts\python.exe tools\demo.py</code></pre></div>
+    </section>
+    {{PAGES}}
+    <div class="pager">
+      <a href="#welcome" id="previous"><svg aria-hidden="true"><use href="#prev"/></svg>Назад</a>
+      <button id="done" aria-pressed="false"><svg aria-hidden="true"><use href="#check"/></svg><span>Отметить пункт</span></button>
+      <a href="#welcome" class="action" id="forward"><span>Далее</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+    </div>
+    <div id="toast" role="status"></div>
+  </div>
+</main>
+<dialog id="manualCopy" aria-labelledby="copyHelp">
+  <form method="dialog">
+    <p id="copyHelp">Браузер заблокировал копирование. Текст выделен, нажми <kbd>Ctrl</kbd> + <kbd>C</kbd> или выбери «Копировать» в контекстном меню.</p>
+    <textarea readonly aria-labelledby="copyHelp"></textarea>
+    <button class="action">Закрыть</button>
+  </form>
+</dialog>
+<script>
+const one = selector => document.querySelector(selector);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const pages = all("main section");
+const links = all("nav a");
+const numbers = pages.filter(page => page.dataset.number);
+const query = one("#query");
+const mobile = window.matchMedia("(max-width: 900px)");
+const storage = "ml-exam-guide:steps:1";
+const completed = new Set();
+let active;
+let timer;
+
+function notify(message) {
+  clearTimeout(timer);
+  one("#toast").textContent = message;
+  timer = setTimeout(() => one("#toast").textContent = "", 2200);
+}
+
+function menu(open) {
+  document.body.classList.toggle("open", open);
+  one("#openMenu").setAttribute("aria-expanded", String(open));
+  one("main").inert = open;
+  if (open) one("#closeMenu").focus();
+}
+
+function refresh() {
+  links.forEach(link => link.classList.toggle("done", completed.has(link.hash.slice(1))));
+  one("#progressBar").max = numbers.length;
+  one("#progressBar").value = completed.size;
+  one("#counter").textContent = "Выполнено " + completed.size + " из " + numbers.length;
+  one("#done").hidden = !active.dataset.number;
+  const done = completed.has(active.id);
+  one("#done").setAttribute("aria-pressed", String(done));
+  one("#done span").textContent = done ? "Пункт выполнен" : "Отметить пункт";
+}
+
+function save() {
+  try {
+    localStorage.setItem(storage, JSON.stringify([...completed]));
+  } catch {
+    one("#storageWarning").hidden = false;
+  }
+  refresh();
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem(storage) || "[]");
+  numbers.forEach(page => { if (saved.includes(page.id)) completed.add(page.id); });
+} catch {
+  one("#storageWarning").hidden = false;
+}
+
+function normalize(text) {
+  return text.toLowerCase().replaceAll("ё", "е").replace(/\s+/g, " ").trim();
+}
+
+const index = pages.map(page => [...page.children].map(element => {
+  const text = (element.querySelector(".body, pre") || element).textContent.replace(/\s+/g, " ").trim();
+  return { element, text, key: normalize(text) };
+}));
+
+function search() {
+  const term = normalize(query.value);
+  links.forEach((link, i) => {
+    const result = term && index[i].find(part => part.key.includes(term));
+    const title = normalize(pages[i].dataset.topic + " " + pages[i].dataset.module + " " + (pages[i].dataset.number || ""));
+    link.hidden = Boolean(term && !result && !title.includes(term));
+    const snippet = link.querySelector("small");
+    snippet.textContent = "";
+    if (result && result.element.tagName !== "H1") {
+      const start = Math.max(0, result.key.indexOf(term) - 25);
+      snippet.textContent = (start ? "…" : "") + result.text.slice(start, start + 80) + (result.text.length > start + 80 ? "…" : "");
+    }
+  });
+  all(".group").forEach(group => group.hidden = !group.querySelector("a:not([hidden])"));
+  one("#empty").hidden = links.some(link => !link.hidden);
+  one("nav").scrollTop = 0;
+}
+
+function show() {
+  active = pages.find(page => page.id === location.hash.slice(1)) || pages[0];
+  const i = pages.indexOf(active);
+  const next = pages[i + 1] || pages[0];
+  const term = normalize(query.value);
+  menu(false);
+  query.value = "";
+  search();
+  pages.forEach(page => page.hidden = page !== active);
+  links.forEach(link => link.removeAttribute("aria-current"));
+  links[i].setAttribute("aria-current", "page");
+  links[i].scrollIntoView({ block: "nearest" });
+  one("#crumb").textContent = active.dataset.module;
+  one("#topic").textContent = " / " + active.dataset.topic;
+  one("#previous").hidden = !i;
+  one("#previous").href = "#" + (pages[i - 1] || pages[0]).id;
+  one("#forward").href = "#" + next.id;
+  one("#forward span").textContent = !i ? "Начать модуль А" :
+    next.dataset.number ? "К пункту " + next.dataset.number : next.dataset.module === "Памятка" ? "К началу" :
+    next.dataset.module === "Справка" ? next.dataset.topic : next.dataset.module;
+  document.title = active.querySelector("h1").textContent + " · Профиль активности";
+  refresh();
+  all(".hit").forEach(node => node.classList.remove("hit"));
+  window.scrollTo(0, 0);
+  const result = term && index[i].find(part => part.key.includes(term));
+  if (result && !result.element.matches("h1,.eyebrow")) {
+    result.element.classList.add("hit");
+    result.element.scrollIntoView({ block: "start" });
+    const pre = result.element.querySelector("pre");
+    if (pre) {
+      const line = pre.textContent.split("\n").findIndex(text => normalize(text).includes(term));
+      pre.scrollTop = Math.max(0, line - 2) * parseFloat(getComputedStyle(pre).lineHeight);
+    }
+  }
+}
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.style.cssText = "position:fixed;top:0;left:-10000px";
+    document.body.append(field);
+    field.select();
+    try {
+      if (!document.execCommand("copy")) throw new Error();
+    } finally {
+      field.remove();
+    }
+  }
+}
+
+document.addEventListener("click", async event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && link.hash === location.hash) {
+    event.preventDefault();
+    show();
+  }
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.hasAttribute("data-copy")) {
+    const cell = button.closest(".cell");
+    const text = button.dataset.source || cell.dataset.source || cell.querySelector("pre").textContent;
+    try {
+      await copy(text);
+      notify("Скопировано в буфер обмена");
+    } catch {
+      const field = one("#manualCopy textarea");
+      field.value = text;
+      one("#manualCopy").showModal();
+      field.focus();
+      field.select();
+    }
+  }
+  if (button.classList.contains("wrap")) {
+    const enabled = button.closest(".cell").classList.toggle("wrapped");
+    button.setAttribute("aria-pressed", String(enabled));
+  }
+});
+
+one("#done").onclick = () => {
+  if (completed.has(active.id)) completed.delete(active.id);
+  else completed.add(active.id);
+  save();
+  if (completed.size === numbers.length) notify("Все пункты отмечены. Проверь отчёты и архивы.");
+};
+one("#resetProgress").onclick = () => {
+  if (completed.size && confirm("Снять все отметки о выполнении?")) {
+    completed.clear();
+    save();
+  }
+};
+one("#printAll").onclick = () => window.print();
+one("#openMenu").onclick = () => menu(true);
+one("#closeMenu").onclick = one("#overlay").onclick = () => menu(false);
+mobile.addEventListener("change", () => menu(false));
+query.addEventListener("input", search);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    if (query.value) { query.value = ""; search(); }
+    else { menu(false); query.blur(); }
+  }
+  if (event.key === "/" && event.target !== query && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    if (mobile.matches) menu(true);
+    query.focus();
+    query.select();
+  }
+  if (event.key === "Enter" && event.target === query) {
+    const link = links.find(item => !item.hidden);
+    if (link) { query.blur(); link.click(); }
+  }
+});
+window.addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>

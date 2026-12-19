@@ -103,6 +103,8 @@ td, th { padding: 8px 11px; border: 1px solid var(--line); vertical-align: top }
 th { background: #eef5f2 }
 .code { background: #132d31; color: #e4f0ef }
 .code .bar { color: #cfdfdf; border-color: #315055; background: #1b383b }
+.extra { margin: 0 0 0 18px; border-left: 3px solid #94aba7; padding-left: 14px }
+.extra .bar span::before { content: "Дополнительно · "; color: #b6e698 }
 .code button[aria-pressed=true] { color: #a7f4df; background: #32605b }
 pre { padding: 18px 21px; overflow: auto; font-size: 14px; tab-size: 4; line-height: 1.62; scrollbar-width: thin; scrollbar-color: #597979 transparent }
 .code pre { max-height: 72vh }
@@ -224,17 +226,17 @@ dialog button { float: right }
     </div>
     <section id="welcome" data-module="Памятка" data-topic="Демонстрационный экзамен">
       <div class="eyebrow">Практикум по машинному обучению</div>
-      <h1>От показаний датчиков до прогноза активности</h1>
-      <p>Открой памятку рядом с Jupyter. Слева выбирай пункт задания, справа копируй ячейки по порядку. В узком окне оглавление открывается кнопкой меню.</p>
+      <h1>Как выполнить модули А, В и С</h1>
+      <p>Открой памятку рядом с VS Code или Jupyter. Выбери пункт задания, копируй ячейки по порядку и сверяй результаты. В узком окне оглавление открывается кнопкой меню.</p>
       <div class="routes">{{ROUTES}}</div>
       <h2>Как собрать отчёт</h2>
       <ol>
-        <li>Положи выданные CSV в <code>input</code>. Если окружение уже готово, запусти <code>start.cmd</code> из папки проекта. Для первой установки открой <a href="README.md" target="_blank" rel="noopener">README.md</a>. В Jupyter открой тетрадку в папке модуля и сохрани рядом копию <code>Report_12.ipynb</code>. Вместо 12 подставь номер своего рабочего места.</li>
+        <li>Для модуля А положи <code>data.csv</code> и <code>labels.csv</code> в <code>input</code>. Открой тетрадку в папке <code>A</code> и сохрани рядом копию <code>Report_12.ipynb</code>. Вместо 12 подставь номер своего места. Для первой установки открой <a href="README.md" target="_blank" rel="noopener">README.md</a>.</li>
         <li>В готовой тетрадке меняй параметры прямо в ячейках. Если начинаешь с пустой, копируй <strong>Python</strong> в ячейку <strong>Code</strong>, а текст и таблицы в <strong>Markdown</strong>. Запускай каждую ячейку через <kbd>Shift</kbd> + <kbd>Enter</kbd>.</li>
-        <li>Читай серые подсказки, сверяй вывод и вписывай в отчёт свои результаты. Перед сдачей убери учебные подсказки. В конце каждого пункта отметь его выполнение.</li>
+        <li>Серые подсказки есть только в памятке. Для блоков с пометкой «Дополнительно» сначала прочитай, в каком случае они нужны. В выводах замени числа на свои.</li>
       </ol>
-      <h2>Черновики без подсказок</h2>
-      <p>Если удобнее видеть подсказки только здесь, создай все три черновика одной командой в PowerShell из папки проекта. Замени 12 своим номером. Существующие отчёты сохранятся.</p>
+      <h2>Три копии с номером места</h2>
+      <p>Чтобы сразу создать копии всех тетрадок, выполни команду в PowerShell из папки проекта. Замени 12 своим номером. Существующие отчёты сохранятся.</p>
       <div class="cell code"><div class="bar"><span><svg aria-hidden="true"><use href="#code"/></svg>PowerShell</span>
         <button data-copy><svg aria-hidden="true"><use href="#copy"/></svg>Копировать код</button>
       </div><pre><code>.\.venv\Scripts\python.exe tools\reports.py 12</code></pre></div>

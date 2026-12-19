@@ -60,6 +60,17 @@ def cell(content, language="markdown"):
     )
 
 
+def hint_blocks(text):
+    hint = re.sub(r"^> ?", "", text, flags=re.M)
+    pattern = r"^```(\w+)\n(.*?)^```[ \t]*$"
+    parts = re.split(pattern, hint, flags=re.M | re.S)
+    for i in range(0, len(parts), 3):
+        if parts[i].strip():
+            yield f'<aside>{icon("info")}<div><blockquote>{markdown(parts[i])}</blockquote></div></aside>'
+        if i + 2 < len(parts):
+            yield '<div class="extra">' + cell(parts[i + 2], parts[i + 1]) + '</div>'
+
+
 def sections(source, letter):
     first = re.match(r"^#\s+([^\n]+)", source)
     if first:
@@ -78,8 +89,7 @@ def sections(source, letter):
             number, title = match["number"], match["title"].strip()
             blocks = []
         elif match["hint"]:
-            hint = re.sub(r"^> ?", "", match["hint"], flags=re.M)
-            blocks.append(f'<aside>{icon("info")}<div><blockquote>{markdown(hint)}</blockquote></div></aside>')
+            blocks.extend(hint_blocks(match["hint"]))
         else:
             blocks.append(cell(match["code"], match["language"]))
         start = match.end()

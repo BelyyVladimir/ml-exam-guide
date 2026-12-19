@@ -8,7 +8,7 @@ from build_offline import build
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = r"^```python\n%%writefile app\.py\n.*?^```[ \t]*$"
-BLOCK = re.compile(r"^```python\n(.*?)^```[ \t]*$|((?:^>[^\n]*(?:\n|$))+)", re.M | re.S)
+BLOCK = re.compile(r"^```(\w+)\n(.*?)^```[ \t]*$|(?:^>[^\n]*(?:\n|$))+", re.M | re.S)
 
 
 def notebook(folder):
@@ -27,10 +27,8 @@ def notebook(folder):
         prose = guide[start:match.start()].strip()
         if prose:
             cells.append(nb.v4.new_markdown_cell(prose))
-        if match[1]:
-            cells.append(nb.v4.new_code_cell(match[1].rstrip()))
-        else:
-            cells.append(nb.v4.new_markdown_cell(match[2].strip(), metadata={"tags": ["hint"]}))
+        if match[1] == "python":
+            cells.append(nb.v4.new_code_cell(match[2].rstrip()))
         start = match.end()
     if guide[start:].strip():
         cells.append(nb.v4.new_markdown_cell(guide[start:].strip()))

@@ -1,9 +1,6 @@
 import sys
 from pathlib import Path
 
-import nbformat as nb
-
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -16,22 +13,11 @@ def prepare(number):
         if target.exists():
             print("Уже существует, оставлен без изменений", target)
             continue
-        book = nb.read(folder / f"Report_{letter}.ipynb", as_version=4)
-        kept = []
-        for cell in book.cells:
-            if "hint" in cell.metadata.get("tags", []):
-                continue
-            if cell.cell_type == "markdown":
-                if "```powershell" in cell.source:
-                    continue
-                cell.source = cell.source.replace("Report_[N].ipynb", target.name)
-            kept.append(cell)
-        book.cells = kept
-        nb.validate(book)
-        with target.open("x", encoding="utf-8") as file:
-            nb.write(book, file)
+        template = (folder / f"Report_{letter}.ipynb").read_bytes()
+        with target.open("xb") as file:
+            file.write(template)
         print("Создан черновик", target)
-    print("Сверь выводы с новым запуском, заполни скобки и сохрани каждую тетрадку с результатами.")
+    print("Выполни ячейки, сверь числа в тексте с результатами и сохрани отчёты.")
 
 
 if __name__ == "__main__":

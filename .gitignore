@@ -20,3 +20,10 @@ input/*
 !A/Report_A.ipynb
 !B/Report_B.ipynb
 !C/Report_C.ipynb
+!variants/*/A/Report_A.ipynb
+!variants/*/B/Report_B.ipynb
+!variants/*/C/Report_C.ipynb
+variants/*/C/fields.json
+variants/*/C/requirements.txt
+variants/*/input/*
+!variants/*/input/README.md

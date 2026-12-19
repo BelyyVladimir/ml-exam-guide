@@ -11,8 +11,8 @@ APP = r"^```python\n%%writefile app\.py\n.*?^```[ \t]*$"
 BLOCK = re.compile(r"^```(\w+)\n(.*?)^```[ \t]*$|(?:^>[^\n]*(?:\n|$))+", re.M | re.S)
 
 
-def notebook(folder):
-    path = ROOT / folder / "guide.md"
+def notebook(folder, root=ROOT):
+    path = root / folder / "guide.md"
     guide = path.read_text(encoding="utf-8-sig")
     if folder == "C":
         app = (path.parent / "app.py").read_text(encoding="utf-8").rstrip()
@@ -43,6 +43,7 @@ def notebook(folder):
 
 
 if __name__ == "__main__":
-    for module in "ABC":
-        notebook(module)
+    for root in [ROOT, ROOT / "variants/classification", ROOT / "variants/regression"]:
+        for module in "ABC":
+            notebook(module, root)
     build()

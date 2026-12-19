@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Профиль активности · Практикум по программированию</title>
+<title>Практикум по машинному обучению</title>
 <style>
 :root {
   --paper: #f9f9f6; --ink: #1a2c2d; --sub: #546465; --line: #dce2df;
@@ -36,6 +36,7 @@ kbd { border: 1px solid var(--line); background: white; box-shadow: 0 1px 0 var(
 .brand a { text-decoration: none; color: inherit }
 .brand small { display: block; font-size: 12px; font-weight: 500; color: var(--sub); margin-top: 5px; letter-spacing: 0 }
 .brand > svg { width: 38px; height: 38px; padding: 6px; color: white; background: var(--accent); border-radius: 11px }
+#track { margin: 0 19px 10px; padding: 9px; font: 600 14px "Segoe UI", sans-serif; background: var(--mint); color: #005646; border: 1px solid #aacdc1; border-radius: 8px; min-width: 0 }
 .mobile, #overlay { display: none }
 .search { display: flex; gap: 7px; align-items: center; margin: 0 19px 12px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--sub); font-size: 14px; background: var(--paper) }
 .search:focus-within { outline: 2px solid var(--accent) }
@@ -163,6 +164,7 @@ dialog button { float: right }
   main { margin: 0 }
   .frame { width: 100% }
   section[hidden], section { display: block !important; break-before: page; padding-top: 0 }
+  section.other { display: none !important }
   .eyebrow, .subheading, h1, h2, h3, .bar { break-after: avoid }
   .code, .code .bar, pre span { background: white !important; color: black !important }
   .code { border: 1px solid var(--line) }
@@ -196,9 +198,10 @@ dialog button { float: right }
 <div id="sidebar">
   <div class="brand">
     <svg aria-hidden="true"><use href="#pulse"/></svg>
-    <a href="#welcome">Профиль активности<small>Практикум по программированию</small></a>
+    <a href="#welcome">Машинное обучение<small>Практикум по программированию</small></a>
     <button id="closeMenu" class="mobile" aria-label="Закрыть меню"><svg><use href="#close"/></svg></button>
   </div>
+  <select id="track" aria-label="Вариант задания">{{TRACKS}}</select>
   <label class="search">
     <svg aria-hidden="true"><use href="#search"/></svg>
     <input id="query" type="search" placeholder="Поиск по тексту и коду" aria-label="Поиск по тексту и коду">
@@ -227,21 +230,23 @@ dialog button { float: right }
     <section id="welcome" data-module="Памятка" data-topic="Демонстрационный экзамен">
       <div class="eyebrow">Практикум по машинному обучению</div>
       <h1>Как выполнить модули А, В и С</h1>
-      <p>Открой памятку рядом с VS Code или Jupyter. Выбери пункт задания, копируй ячейки по порядку и сверяй результаты. В узком окне оглавление открывается кнопкой меню.</p>
-      <div class="routes">{{ROUTES}}</div>
+      <p>Сначала определи, что требуется предсказать. <a href="#variants">Если выдали другой датасет</a>, сверь файлы и выбери способ разбиения. Поменять вариант можно в меню над поиском. У каждого варианта свои отметки.</p>
+      {{ROUTES}}
       <h2>Как собрать отчёт</h2>
       <ol>
-        <li>Для модуля А положи <code>data.csv</code> и <code>labels.csv</code> в <code>input</code>. Открой тетрадку в папке <code>A</code> и сохрани рядом копию <code>Report_12.ipynb</code>. Вместо 12 подставь номер своего места. Для первой установки открой <a href="README.md" target="_blank" rel="noopener">README.md</a>.</li>
+        <li>Положи файлы в папку <code>input</code> рядом с папкой <code>A</code> выбранного варианта. Открой тетрадку в <code>A</code> и сохрани рядом копию <code>Report_12.ipynb</code>. Вместо 12 подставь номер своего места. Для первой установки открой <a href="README.md" target="_blank" rel="noopener">README.md</a>.</li>
         <li>В готовой тетрадке меняй параметры прямо в ячейках. Если начинаешь с пустой, копируй <strong>Python</strong> в ячейку <strong>Code</strong>, а текст и таблицы в <strong>Markdown</strong>. Запускай каждую ячейку через <kbd>Shift</kbd> + <kbd>Enter</kbd>.</li>
         <li>Серые подсказки есть только в памятке. Для блоков с пометкой «Дополнительно» сначала прочитай, в каком случае они нужны. В выводах замени числа на свои.</li>
       </ol>
       <h2>Три копии с номером места</h2>
-      <p>Чтобы сразу создать копии всех тетрадок, выполни команду в PowerShell из папки проекта. Замени 12 своим номером. Существующие отчёты сохранятся.</p>
+      <p>Выполни команду в PowerShell из корня проекта. Замени 12 своим номером. Для заказов добавь после номера пробел и <code>classification</code>, для доставки — <code>regression</code>. Без дополнения получишь вариант с датчиками. Существующие отчёты сохранятся.</p>
       <div class="cell code"><div class="bar"><span><svg aria-hidden="true"><use href="#code"/></svg>PowerShell</span>
         <button data-copy><svg aria-hidden="true"><use href="#copy"/></svg>Копировать код</button>
       </div><pre><code>.\.venv\Scripts\python.exe tools\reports.py 12</code></pre></div>
       <h2>Если нет исходных CSV</h2>
-      <p>В чистой копии проекта с пустой папкой <code>input</code> запусти эту команду в терминале из корня проекта в подготовленном окружении. На синтетических данных размеры таблиц, распределения и метрики будут другими.</p>
+      <p>Для заказов и доставки создай тренировочные таблицы из корня проекта. Папки с существующими CSV будут пропущены.</p>
+      <div class="cell code"><div class="bar"><span>PowerShell</span><button data-copy>Копировать код</button></div><pre><code>.\.venv\Scripts\python.exe tools\demo_variants.py</code></pre></div>
+      <p style="margin-top:16px">Для датчиков в чистой копии с пустой папкой <code>input</code> запусти следующую команду. На синтетических данных результаты будут отличаться от контрольных.</p>
       <div class="cell code"><div class="bar"><span><svg aria-hidden="true"><use href="#code"/></svg>Терминал</span>
         <button data-copy><svg aria-hidden="true"><use href="#copy"/></svg>Копировать код</button>
       </div><pre><code>.\.venv\Scripts\python.exe tools\demo.py</code></pre></div>
@@ -268,6 +273,9 @@ const all = selector => Array.from(document.querySelectorAll(selector));
 const pages = all("main section");
 const links = all("nav a");
 const numbers = pages.filter(page => page.dataset.number);
+const track = one("#track");
+const visibleInTrack = page => !page.dataset.track || page.dataset.track === track.value;
+const steps = () => numbers.filter(visibleInTrack);
 const query = one("#query");
 const mobile = window.matchMedia("(max-width: 900px)");
 const storage = "ml-exam-guide:steps:1";
@@ -290,9 +298,11 @@ function menu(open) {
 
 function refresh() {
   links.forEach(link => link.classList.toggle("done", completed.has(link.hash.slice(1))));
-  one("#progressBar").max = numbers.length;
-  one("#progressBar").value = completed.size;
-  one("#counter").textContent = "Выполнено " + completed.size + " из " + numbers.length;
+  const current = steps();
+  const count = current.filter(page => completed.has(page.id)).length;
+  one("#progressBar").max = current.length;
+  one("#progressBar").value = count;
+  one("#counter").textContent = "Выполнено " + count + " из " + current.length;
   one("#done").hidden = !active.dataset.number;
   const done = completed.has(active.id);
   one("#done").setAttribute("aria-pressed", String(done));
@@ -329,7 +339,7 @@ function search() {
   links.forEach((link, i) => {
     const result = term && index[i].find(part => part.key.includes(term));
     const title = normalize(pages[i].dataset.topic + " " + pages[i].dataset.module + " " + (pages[i].dataset.number || ""));
-    link.hidden = Boolean(term && !result && !title.includes(term));
+    link.hidden = !visibleInTrack(pages[i]) || Boolean(term && !result && !title.includes(term));
     const snippet = link.querySelector("small");
     snippet.textContent = "";
     if (result && result.element.tagName !== "H1") {
@@ -345,24 +355,30 @@ function search() {
 function show() {
   active = pages.find(page => page.id === location.hash.slice(1)) || pages[0];
   const i = pages.indexOf(active);
-  const next = pages[i + 1] || pages[0];
+  if (active.dataset.track) track.value = active.dataset.track;
+  const route = pages.filter(visibleInTrack);
+  const position = route.indexOf(active);
+  const next = route[position + 1] || pages[0];
   const term = normalize(query.value);
   menu(false);
   query.value = "";
   search();
-  pages.forEach(page => page.hidden = page !== active);
+  pages.forEach(page => {
+    page.hidden = page !== active;
+    page.classList.toggle("other", !visibleInTrack(page));
+  });
   links.forEach(link => link.removeAttribute("aria-current"));
   links[i].setAttribute("aria-current", "page");
   links[i].scrollIntoView({ block: "nearest" });
   one("#crumb").textContent = active.dataset.module;
   one("#topic").textContent = " / " + active.dataset.topic;
   one("#previous").hidden = !i;
-  one("#previous").href = "#" + (pages[i - 1] || pages[0]).id;
+  one("#previous").href = "#" + (route[position - 1] || pages[0]).id;
   one("#forward").href = "#" + next.id;
   one("#forward span").textContent = !i ? "Начать модуль А" :
     next.dataset.number ? "К пункту " + next.dataset.number : next.dataset.module === "Памятка" ? "К началу" :
     next.dataset.module === "Справка" ? next.dataset.topic : next.dataset.module;
-  document.title = active.querySelector("h1").textContent + " · Профиль активности";
+  document.title = active.querySelector("h1").textContent + " · " + track.selectedOptions[0].textContent;
   refresh();
   all(".hit").forEach(node => node.classList.remove("hit"));
   window.scrollTo(0, 0);
@@ -427,13 +443,18 @@ one("#done").onclick = () => {
   if (completed.has(active.id)) completed.delete(active.id);
   else completed.add(active.id);
   save();
-  if (completed.size === numbers.length) notify("Все пункты отмечены. Проверь отчёты и архивы.");
+  if (steps().every(page => completed.has(page.id))) notify("Все пункты отмечены. Проверь отчёты и архивы.");
 };
 one("#resetProgress").onclick = () => {
-  if (completed.size && confirm("Снять все отметки о выполнении?")) {
-    completed.clear();
+  if (steps().some(page => completed.has(page.id)) && confirm("Снять отметки в текущем варианте?")) {
+    steps().forEach(page => completed.delete(page.id));
     save();
   }
+};
+track.onchange = () => {
+  const section = pages.find(page => page.dataset.track === track.value &&
+    (!active.dataset.track || page.dataset.module === active.dataset.module && page.dataset.number === active.dataset.number));
+  location.hash = section.id;
 };
 one("#printAll").onclick = () => window.print();
 one("#openMenu").onclick = () => menu(true);

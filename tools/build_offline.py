@@ -14,6 +14,11 @@ MODULES = {
     "B": ("В", "Анализ и модели"),
     "C": ("С", "Приложение и защита"),
 }
+TRACKS = {
+    "activity": ("Датчики и виды активности", "Данные и ответы идут в одном порядке. Проверка на новых людях."),
+    "classification": ("Классификация · Возвраты", "Нужен класс. Один CSV, числа и категории, два или больше классов."),
+    "regression": ("Регрессия · Доставка", "Нужно число. Два CSV с общим ключом, проверка на будущих поездках."),
+}
 BLOCK = re.compile(
     r"^```(?P<language>[^\n]*)\n(?P<code>.*?)^```[ \t]*$"
     r"|(?P<section>^##[ \t]+(?P<number>\d+\.\d+)\.?[ \t]+(?P<title>[^\n]+))"
@@ -98,24 +103,26 @@ def sections(source, letter):
     yield number, title, "".join(blocks)
 
 
-def build(root=ROOT):
+def track_content(root, track):
     menu = []
     routes = []
     pages = []
     keys = set()
+    prefix = "" if track == "activity" else track + "-"
+    path = "" if track == "activity" else f"variants/{track}/"
     for folder, (letter, topic) in MODULES.items():
-        source = (root / folder / "guide.md").read_text(encoding="utf-8-sig")
-        menu.append(f'<div class="group"><h2><b>{letter}</b>{topic}</h2>')
+        source = (root / path / folder / "guide.md").read_text(encoding="utf-8-sig")
+        menu.append(f'<div class="group" data-track="{track}"><h2><b>{letter}</b>{topic}</h2>')
         first = True
         for number, title, blocks in sections(source, letter):
-            key = folder.lower() + number.replace(".", "-")
+            key = prefix + folder.lower() + number.replace(".", "-")
             if key in keys:
                 raise ValueError(f"Повтор номера пункта {number}")
             keys.add(key)
             if first:
                 routes.append(
                     f'<div><a href="#{key}"><b>{letter}</b>{topic}{icon("next")}</a>'
-                    f'<a href="{folder}/Report_{folder}.ipynb" download>Report_{folder}.ipynb{icon("save")}</a></div>'
+                    f'<a href="{path}{folder}/Report_{folder}.ipynb" download>Report_{folder}.ipynb{icon("save")}</a></div>'
                 )
                 first = False
             short = escape(title if number else "Перед началом")
@@ -126,15 +133,32 @@ def build(root=ROOT):
                 f'<div>{short}<small></small></div>{icon("check")}</a>'
             )
             pages.append(
-                f'<section id="{key}" data-module="Модуль {letter}" data-topic="{topic}" data-number="{number}">'
+                f'<section id="{key}" data-track="{track}" data-module="Модуль {letter}" data-topic="{topic}" data-number="{number}">'
                 f'<div class="eyebrow">{label}<button data-copy data-source="{escape(heading)}" '
                 f'title="Скопировать заголовок Markdown" aria-label="Скопировать заголовок Markdown">{icon("copy")}</button></div>'
                 f'<h1>{escape(title)}</h1>{blocks}</section>'
             )
         menu.append("</div>")
+    return menu, routes, pages
+
+
+def build(root=ROOT):
+    menu, routes, pages, options = [], [], [], []
+    for track, (title, intro) in TRACKS.items():
+        links, paths, content = track_content(root, track)
+        menu.extend(links)
+        pages.extend(content)
+        routes.append(f'<h2>{title}</h2><p>{intro}</p><div class="routes">{"".join(paths)}</div>')
+        options.append(f'<option value="{track}">{title}</option>')
+    guide = (root / "variants/README.md").read_text(encoding="utf-8")
+    guide = re.sub(r"\[([^\]]+)\]\((classification|regression)/([ABC])/guide.md[^)]*\)",
+                   lambda m: f"[{m[1]}](#{m[2]}-{m[3].lower()})", guide)
+    _, title, blocks = next(sections(guide, ""))
+    pages.append(f'<section id="variants" data-module="Справка" data-topic="{title}"><h1>{title}</h1>{blocks}</section>')
+    menu.append(f'<div class="group"><h2>Справка</h2><a href="#variants"><span>{icon("info")}</span>'
+                f'<div>Другой датасет<small></small></div></a>')
     help_text = (root / "HELP.md").read_text(encoding="utf-8")
     intro, errors, questions = re.split(r"^## .+\n", help_text, flags=re.M)
-    menu.append('<div class="group"><h2>Справка</h2>')
     for key, title, source in [
         ("errors", "Если возникла ошибка", intro + errors),
         ("defense", "Вопросы для защиты", questions)
@@ -155,6 +179,7 @@ def build(root=ROOT):
     menu.append("</div>")
     template = Path(__file__).with_name("offline.html").read_text(encoding="utf-8")
     result = template.replace("{{MENU}}", "\n".join(menu)).replace("{{ROUTES}}", "\n".join(routes))
+    result = result.replace("{{TRACKS}}", "".join(options))
     result = result.replace("{{PAGES}}", "\n".join(pages))
     (root / "offline.html").write_text(result, encoding="utf-8", newline="\n")
 
